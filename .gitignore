@@ -1,0 +1,41 @@
+# Maven Build Artifacts
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Uploaded Files & Private Documents
+uploads/
+uploads/**
+
+# Local Databases & Temporary Files
+*.db
+*.mv.db
+*.trace.db
+*.log
+*.tmp
+*.bak
+*.zip
+
+# IDE & OS Files
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.DS_Store
+Thumbs.db

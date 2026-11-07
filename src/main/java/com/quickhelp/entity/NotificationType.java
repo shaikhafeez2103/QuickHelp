@@ -1,0 +1,13 @@
+package com.quickhelp.entity;
+
+public enum NotificationType {
+    BOOKING_CREATED,
+    BOOKING_ACCEPTED,
+    BOOKING_REJECTED,
+    BOOKING_CANCELLED,
+    SERVICE_STARTED,
+    SERVICE_COMPLETED,
+    APPLICATION_APPROVED,
+    APPLICATION_REJECTED,
+    SYSTEM
+}
