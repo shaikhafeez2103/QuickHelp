@@ -1,262 +1,108 @@
-# Quick Help — Accessible Full-Stack Citizen Assistance & Service Booking Platform
+# Quick Help
 
-**Tagline:** *"Helping You Access Public Services, Easily."*
+A public-service assistance platform for citizens who need a person to help them navigate paperwork, stations or digital services. Citizens book appointments. Approved assistants take requests. Coordinators manage services, applications and support. Quick Help does not provide emergency services.
 
-[![Java](https://img.shields.io/badge/Java-22-007396?logo=openjdk)](https://openjdk.org/)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.4-6DB33F?logo=springboot)](https://spring.io/projects/spring-boot)
-[![Spring Security](https://img.shields.io/badge/Spring_Security-JWT_%2B_BCrypt-6DB33F?logo=springsecurity)](https://spring.io/projects/spring-security)
-[![Accessibility](https://img.shields.io/badge/Accessibility-Senior_Citizen_First-0D9488)](#)
+## Getting started
 
-**Quick Help** is an accessible, production-grade full-stack web application designed to help elderly citizens, uneducated citizens, and people unfamiliar with digital workflows access everyday public services (Government forms, Railway guidance, Banking paperwork, Digital portals, and General civic assistance) with the support of Admin-verified human assistants at an affordable suggested rate of **₹60 per hour**.
+For a fresh clone, use the [portable setup](#portable-setup) below. The new application uses Spring Boot, session-based authentication and MySQL 8. See [QA results](QA.md) for test coverage and limitations.
 
----
+**Upgrading from the previous QuickHelp application?** Start with an empty database and retain a backup of the previous database. The payment migration in this repository applies only to the first version of this rebuild. It does not convert the older application schema.
 
-## 1. Project Overview & Problem Statement
+## Original Windows workspace only
 
-Many elderly and non-digital citizens struggle with:
-- Filling out complex government application forms and pension life certificates.
-- Navigating railway stations, identifying coaches/platforms, and boarding trains safely.
-- Completing bank deposit/withdrawal slips, KYC paperwork, and understanding receipts.
-- Uploading documents and submitting online applications on digital portals.
+Open this directory in VS Code and use the PowerShell terminal.
 
-Quick Help bridges this divide by connecting citizens with vetted, compassionate human assistants who meet them at designated public service locations at scheduled times.
-
----
-
-## 2. Core Features by Role
-
-### Citizen Portal (`ROLE_CITIZEN`)
-- Register, login, logout, update personal profile, upload profile photo, and change password.
-- Browse all 5 public service categories with covered sub-services and mandatory safety guidelines.
-- **7-Step Service Booking Wizard** with live hourly cost calculation (`1 hr = ₹60`, `2 hrs = ₹120`, `3 hrs = ₹180`), date/time validation, double-booking prevention, and optional preferred assistant selection.
-- Real-time booking status tracking with a **4-Stage Progress Timeline** (`Booking Created` → `Assistant Accepted` → `Service Started` → `Service Completed`).
-- Cancel eligible bookings (`PENDING` or `ACCEPTED` statuses).
-- Submit **1–5 Star Reviews & Formal Complaints** for completed services (with duplicate review prevention).
-- In-app **Notification Center** with unread badge and mark-as-read functionality.
-- **Senior Accessibility Controls**: One-click font-size scaling (`A` / `A+` / `A++`), high-contrast Navy/Blue/Teal palette, keyboard navigation focus rings, and clear language.
-
-### Assistant Workspace (`ROLE_ASSISTANT`)
-- Register and submit/update an Assistant Application (Skills, Experience, Spoken Languages, Availability Schedule, Profile Photo, and Private Identity Document upload).
-- **Admin Verification Gate**: Assistants in `PENDING` or `REJECTED` status are strictly blocked from accepting citizen bookings until approved by an Administrator.
-- View incoming citizen booking requests and **Accept** or **Reject** (with automatic overlapping schedule conflict detection).
-- Execute assigned bookings (**Start Service** → `IN_PROGRESS`, **Complete Service** → `COMPLETED`).
-- View completed service history, real-time **Earnings Summary** (`₹60/hour`), and toggle live availability.
-
-### Admin Panel (`ROLE_ADMIN`)
-- Server-side protected Admin APIs (`/api/admin/**` strictly restricted to `ROLE_ADMIN`).
-- Real-time database KPI dashboard with visual **Service Category Distribution** and **Booking Status Distribution** charts.
-- Approve or reject Assistant Applications (`PENDING` → `APPROVED` / `REJECTED`) with automated notifications.
-- Manage Citizens and Assistants, including immediate **Account Suspension / Reactivation**.
-- Create/edit Service Categories and update the platform-wide hourly service rate (`₹60/hour`).
-- Monitor all platform bookings, payment tracking records, citizen reviews, complaint resolutions, and security `ActivityLog` audit trails.
-
----
-
-## 3. Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | HTML5, CSS3 (Custom Accessible Design System), Vanilla JavaScript (ES6+), Bootstrap 5.3, Bootstrap Icons |
-| **Backend** | Java 22, Spring Boot 3.3.4, Spring Web, Spring Security 6, Spring Data JPA, Jakarta Bean Validation |
-| **Authentication** | Stateless JWT (`io.jsonwebtoken:jjwt 0.12.5` HMAC-SHA256) + `BCryptPasswordEncoder` |
-| **File Security** | Apache Tika (`2.9.2`) magic-byte content inspection + UUID filename generation |
-| **Database** | MySQL 8.x (`mysql` profile) / H2 In-Memory MySQL-compatibility mode (`h2` default local/test profile) |
-| **Build & QA** | Apache Maven 3.9+, JUnit 5, Spring Boot Test, Spring Security Test, MockMvc |
-
----
-
-## 4. System Architecture
-
-```text
-quick-help/
-├── src/main/java/com/quickhelp/
-│   ├── config/          # DataInitializer (seeds 5 categories, demo accounts & sample bookings)
-│   ├── controller/      # 9 REST Controllers (Auth, Services, Bookings, Assistants, Payments, Reviews, Notifications, Admin, Files)
-│   ├── dto/             # Request/Response DTOs with Jakarta Validation annotations
-│   ├── entity/          # 9 JPA Entities + 5 Enums (User, CitizenProfile, AssistantProfile, ServiceCategory, Booking, Payment, Review, Notification, ActivityLog)
-│   ├── exception/       # ApiException & GlobalExceptionHandler (structured JSON error responses)
-│   ├── repository/      # 9 Spring Data JPA Repositories with indexed queries
-│   ├── security/        # SecurityConfig, JwtTokenProvider, JwtAuthenticationFilter, CustomUserDetailsService
-│   └── service/         # Business logic, conflict detection, IDOR checks, file magic-byte validation
-├── src/main/resources/
-│   ├── static/          # index.html, css/styles.css, js/app.js
-│   ├── application.properties
-│   ├── application-h2.properties
-│   └── application-mysql.properties
-├── src/test/java/com/quickhelp/
-│   └── QuickHelpIntegrationTest.java  # End-to-end JUnit 5 + MockMvc security & workflow test suite
-├── schema.sql           # Production MySQL DDL schema
-├── Dockerfile           # Multi-stage Docker build (Eclipse Temurin 22)
-├── render.yaml          # Render cloud blueprint configuration
-└── .env.example         # Environment variable template (placeholders only)
+```powershell
+pwsh -NoProfile -File .\Start-Local.ps1
 ```
 
----
+Open [Quick Help](http://127.0.0.1:8198/). Choose **Log in → Create citizen account** or **Become an Assistant**. To choose a password for the pre-provisioned local administrator, run this once in the same Windows account.
 
-## 5. Database Configuration
-
-Quick Help supports two database profiles configured in [`src/main/resources/application.properties`](src/main/resources/application.properties):
-
-1. **Zero-Config H2 Mode (`SPRING_PROFILES_ACTIVE=h2` — Default for Local Evaluation & Automated Tests)**:
-   - Uses an in-memory H2 database in MySQL compatibility mode (`jdbc:h2:mem:quickhelp_db;MODE=MySQL`).
-   - Automatically seeds the 5 core service categories, demo users, bookings, payments, and reviews on startup.
-2. **Production MySQL Mode (`SPRING_PROFILES_ACTIVE=mysql`)**:
-   - Connects to MySQL 8.x using `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`.
-   - Full MySQL table definitions, foreign keys, and indexes are provided in [`schema.sql`](schema.sql).
-
----
-
-## 6. Authentication & Security Architecture
-
-- **Password Hashing**: Passwords are hashed using `BCryptPasswordEncoder` (`$2a$`) and marked `@JsonIgnore` on [`User`](src/main/java/com/quickhelp/entity/User.java) so hashes are never serialized.
-- **Admin Privilege Protection**: Public registration with `role: "ADMIN"` is strictly rejected server-side with `403 Forbidden`. All `/api/admin/**` endpoints require `ROLE_ADMIN`.
-- **IDOR & Ownership Enforcement**: Citizens can only view, cancel, or review their own bookings. Assistants can only view open pending requests or bookings assigned to them, and can only start/complete bookings assigned to them.
-- **Mid-Session Suspension Check**: [`JwtAuthenticationFilter`](src/main/java/com/quickhelp/security/JwtAuthenticationFilter.java) verifies `!user.isSuspended()` on every request, immediately revoking access for suspended accounts.
-- **Secure File Uploads**: [`FileStorageService`](src/main/java/com/quickhelp/service/FileStorageService.java) enforces a 5 MB limit, extension allowlist, Apache Tika magic-byte content verification (blocking disguised scripts/executables), UUID filenames, and path traversal prevention.
-- **Citizen Banking Protection**: Banking Assistance explicitly prohibits assistants from ever asking for or collecting ATM PINs, OTPs, UPI PINs, or banking passwords.
-
----
-
-## 7. Demo Accounts (For Local Evaluation Only)
-
-> ⚠️ **SECURITY WARNING**: The demo credentials below are seeded by [`DataInitializer`](src/main/java/com/quickhelp/config/DataInitializer.java) for local evaluation and testing only. In production deployments, always set strong custom values for `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`, `APP_JWT_SECRET`, and `SPRING_DATASOURCE_PASSWORD` via environment variables.
-
-| Role | Full Name | Email | Password | Status / Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | Quick Help Administrator | `admin@quickhelp.in` | `Admin@123` | Full platform administration |
-| **Citizen** | Shri Ramesh Sharma | `ramesh.sharma@quickhelp.in` | `Citizen@123` | Senior citizen (69 yrs) |
-| **Citizen** | Smt. Kamala Devi | `kamala.devi@quickhelp.in` | `Citizen@123` | Senior citizen (73 yrs) |
-| **Assistant** | Ananya Verma | `ananya.verma@quickhelp.in` | `Assistant@123` | `APPROVED` (5.0★) — can accept bookings |
-| **Assistant** | Vikram Singh | `vikram.singh@quickhelp.in` | `Assistant@123` | `APPROVED` (4.8★) — railway & civic helper |
-| **Assistant** | Priya Nair | `priya.nair@quickhelp.in` | `Assistant@123` | `PENDING` — test Admin approval workflow |
-
----
-
-## 8. Local Installation & Maven Commands
-
-### Prerequisites
-- **Java JDK 22** (or JDK 17+)
-- **Apache Maven 3.9+**
-- **MySQL 8.x** (optional for local run; required for `mysql` profile)
-
-### Clone & Run Locally
-```bash
-git clone https://github.com/shaikhafeez2103/QuickHelp.git
-cd QuickHelp
+```powershell
+pwsh -NoProfile -File .\Start-Local.ps1 -SetAdminPassword
 ```
 
-#### Run Automated Tests & Package JAR
-```bash
-mvn clean test package
-```
-*(On Windows with the included helper script: `.\run_maven.bat clean test package`)*
+Sign in as **operator@quickhelp.local** with your chosen password. The launcher uses the original encrypted local credential to call the normal sign-in and password-change endpoints. Changing the password later in the browser invalidates the launcher's copy. Use separate browser profiles for different roles.
 
-#### Start the Application
-```bash
-mvn spring-boot:run
-```
-Or run the executable JAR:
-```bash
-java -jar target/quick-help-1.0.0.jar
-```
-Open **`http://localhost:8080`** in your browser.
+The launcher is specific to this workspace. It uses the private work directory two levels up, local Windows credential protection, a Java 21 target running on JDK 22, and a separate MySQL 8 instance on loopback port 33918. Keep the work directory private. No demo credentials are shipped.
 
----
+## Portable setup
 
-## 9. Environment Variables
+Install JDK 21+, Maven 3.9 and MySQL 8. Create an empty database named quickhelp and a dedicated user with SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES and INDEX privileges on that schema. Keep clocks aligned. Appointment entry is in India time. In PowerShell 7:
 
-Copy [`.env.example`](.env.example) to `.env` or configure the following variables in your deployment environment:
-
-| Variable | Description | Default (Local Dev) |
-| :--- | :--- | :--- |
-| `PORT` | HTTP server port | `8080` |
-| `SPRING_PROFILES_ACTIVE` | Active profile (`h2` or `mysql`) | `h2` |
-| `SPRING_DATASOURCE_URL` | JDBC URL for MySQL | `jdbc:mysql://localhost:3306/quickhelp_db?...` |
-| `SPRING_DATASOURCE_USERNAME` | Database username | `root` |
-| `SPRING_DATASOURCE_PASSWORD` | Database password | *(empty)* |
-| `APP_JWT_SECRET` | HMAC-SHA256 signing key ($\ge 32$ chars) | *(local fallback key)* |
-| `APP_JWT_EXPIRATION_MS` | JWT validity duration in ms | `86400000` (24 hours) |
-| `APP_ADMIN_EMAIL` | Provisioned Admin email | `admin@quickhelp.in` |
-| `APP_ADMIN_PASSWORD` | Provisioned Admin password | *(local demo fallback)* |
-| `APP_DEFAULT_HOURLY_RATE` | Default hourly service charge (INR) | `60.00` |
-| `APP_UPLOAD_DIR` | Directory for uploaded files | `uploads` |
-
----
-
-## 10. REST API Overview
-
-| Module | Endpoint | Method | Access | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **Auth** | `/api/auth/register` | `POST` | Public | Register Citizen or Assistant (`ADMIN` blocked) |
-| **Auth** | `/api/auth/login` | `POST` | Public | Authenticate and obtain JWT token |
-| **Auth** | `/api/auth/profile` | `GET`/`PUT` | Authenticated | View or update current user profile |
-| **Auth** | `/api/auth/change-password` | `PUT` | Authenticated | Change account password |
-| **Services** | `/api/services` | `GET` | Public | List active service categories (`₹60/hr`) |
-| **Services** | `/api/services/{id}` | `GET` | Public | Get service category details |
-| **Bookings** | `/api/bookings` | `POST` | `CITIZEN` | Create booking with conflict & date validation |
-| **Bookings** | `/api/bookings/citizen` | `GET` | `CITIZEN` | List citizen's bookings |
-| **Bookings** | `/api/bookings/assistant` | `GET` | `ASSISTANT` | List assigned & open pending bookings |
-| **Bookings** | `/api/bookings/{id}` | `GET` | Owner / Admin | View booking details & timeline (IDOR protected) |
-| **Bookings** | `/api/bookings/{id}/accept` | `PUT` | `ASSISTANT` (Approved) | Accept pending booking |
-| **Bookings** | `/api/bookings/{id}/reject` | `PUT` | `ASSISTANT` (Approved) | Decline pending booking |
-| **Bookings** | `/api/bookings/{id}/start` | `PUT` | Assigned `ASSISTANT` | Start service (`IN_PROGRESS`) |
-| **Bookings** | `/api/bookings/{id}/complete` | `PUT` | Assigned `ASSISTANT` | Complete service (`COMPLETED` & `PAID`) |
-| **Bookings** | `/api/bookings/{id}/cancel` | `PUT` | Owner `CITIZEN` / `ADMIN` | Cancel `PENDING` or `ACCEPTED` booking |
-| **Assistants** | `/api/assistants/approved` | `GET` | Public | List approved, available assistants |
-| **Assistants** | `/api/assistants/apply` | `POST` | Authenticated | Submit/update assistant application |
-| **Assistants** | `/api/assistants/application-status` | `GET` | Authenticated | View own assistant verification status |
-| **Assistants** | `/api/assistants/availability` | `PUT` | `ASSISTANT` | Toggle availability & update schedule |
-| **Payments** | `/api/payments/booking/{bookingId}` | `GET`/`POST` | Owner / Admin | View or update booking payment tracking |
-| **Reviews** | `/api/reviews` | `POST` | `CITIZEN` | Submit 1–5 star review on completed booking |
-| **Reviews** | `/api/reviews/my` | `GET` | Authenticated | View own submitted/received reviews |
-| **Reviews** | `/api/reviews/public` | `GET` | Public | List public testimonials |
-| **Notifications** | `/api/notifications` | `GET` | Authenticated | List user notifications & unread count |
-| **Notifications** | `/api/notifications/{id}/read` | `PUT` | Owner | Mark notification as read |
-| **Files** | `/api/files/upload-photo` | `POST` | Authenticated | Upload validated profile image |
-| **Files** | `/api/files/upload-document` | `POST` | Authenticated | Upload private verification document |
-| **Admin** | `/api/admin/**` | `GET`/`POST`/`PUT` | `ADMIN` | Dashboard stats, user suspension, assistant approval, service pricing, complaints, activity logs |
-
----
-
-## 11. Testing Instructions
-
-Run the complete automated integration test suite ([`QuickHelpIntegrationTest.java`](src/test/java/com/quickhelp/QuickHelpIntegrationTest.java)):
-```bash
-mvn test
-```
-All 7 comprehensive integration test suites verify registration, BCrypt password hashing, Admin spoofing prevention, JWT signature validation, RBAC enforcement, unapproved assistant restrictions, Admin assistant approvals, booking lifecycle transitions, ₹60/hr pricing, double-booking and schedule conflict prevention, IDOR protection, review restrictions, complaint resolution, user suspension, and Apache Tika file upload security.
-
----
-
-## 12. Deployment Instructions (Docker & Render)
-
-### Option A: Deploy on Render (Blueprint / Web Service)
-1. Push this repository to GitHub (`https://github.com/shaikhafeez2103/QuickHelp`).
-2. Sign in to [Render](https://render.com/) and click **New + → Blueprint** (or **New + → Web Service**).
-3. Connect the `shaikhafeez2103/QuickHelp` repository. Render will automatically detect [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile).
-4. Set your environment variables in the Render dashboard (`SPRING_PROFILES_ACTIVE=mysql` along with your managed MySQL database credentials, or `SPRING_PROFILES_ACTIVE=h2` for an instant self-contained cloud demo).
-
-### Option B: Run with Docker
-```bash
-docker build -t quick-help:1.0.0 .
-docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=h2 quick-help:1.0.0
+```powershell
+mvn clean test
+mvn package
+$env:DB_URL='jdbc:mysql://localhost:3306/quickhelp?sslMode=REQUIRED&connectionTimeZone=Asia/Kolkata'
+$env:DB_USER='quickhelp'
+$env:DB_PASSWORD=Read-Host 'Database password' -MaskInput
+$env:ADMIN_EMAIL=Read-Host 'Initial admin email'
+$env:ADMIN_PASSWORD=Read-Host 'Initial admin password, 14 to 72 ASCII characters' -MaskInput
+java -jar target/quickhelp-1.0.jar
 ```
 
----
+Open [localhost:8080](http://localhost:8080). Spring uses environment variables. The example file is a reference. First launch creates missing tables, seeds five categories only if the catalogue is empty and creates the configured administrator only if none exists. Set admin variables before exposing registration, verify the first login and remove the bootstrap secret from the host after setup.
 
-## 13. Application Screenshots
+## Try a booking
 
-> *Placeholders for UI screenshots — replace with live captures from `http://localhost:8080` if desired:*
-- **Public Landing Page & Senior Accessibility Controls**: `docs/screenshots/landing-page.png` *(Placeholder)*
-- **Split-Screen Login & 1-Click Demo Credentials**: `docs/screenshots/login-split-screen.png` *(Placeholder)*
-- **Citizen Dashboard & 7-Step Service Booking Wizard**: `docs/screenshots/citizen-booking-wizard.png` *(Placeholder)*
-- **Assistant Workspace & Request Queue**: `docs/screenshots/assistant-dashboard.png` *(Placeholder)*
-- **Admin Dashboard, Analytics Charts & Assistant Approvals**: `docs/screenshots/admin-dashboard.png` *(Placeholder)*
+1. Assistant — register, complete the application and optionally add a JPEG or PNG portrait while pending. Never submit banking credentials or identity documents.
+2. Admin — review Applications and approve or reject. Manage services controls fees, documents, instructions and availability. Users controls suspension. Complaints and Activity log support oversight.
+3. Assistant — open Overview and select Go available. Hours are descriptive. The availability switch controls offers. Before acceptance the queue only shows service, reference, time, duration, amount and status.
+4. Citizen — choose Book Assistance, category, service, date and time, hours and a public location. Check the estimated price and confirm. Two hours at ₹60 per hour cost ₹120.
+5. Assistant — accept to access meeting details. Start up to 15 minutes before the appointment or during the scheduled period. Complete after providing help. One decline leaves a request open if another eligible offer remains.
+6. Citizen — check Notifications, view history and leave one review after completion. Pending and accepted appointments can be cancelled. The scheduler checks every minute for unanswered requests past their start time and unstarted accepted visits past their end time.
+7. Admin — record a completed booking's payment outcome and receipt reference. This only tracks external payments. Recorded earnings sum completed bookings currently marked paid. No gateway, card collection or money transfer is included.
 
----
+## Implementation
 
-## 14. Known Limitations
+| Location | Responsibility |
+| --- | --- |
+| src/main/resources/static | HTML, CSS, plain JavaScript hash routes, translations, local Lucide icons and original illustration |
+| QuickHelp.java | Spring Boot, Spring Security, session validation, write guard and bootstrap |
+| Accounts.java | BCrypt, role-aware accounts, applications, photo validation, notices, support and administration |
+| Catalog.java | Spring Data JPA service catalogue and public aggregate ratings |
+| Bookings.java | Transactional booking changes, scheduling, offers, payments and reviews |
+| Data.java | Parameterised JDBC access, event and notification helpers |
+| src/main/resources/schema.sql | Idempotent schema creation and constraints |
 
-- **Payment Processing**: Payment tracking (`PENDING`, `PAID`, `FAILED`, `REFUNDED`) and transaction reference generation are implemented in the database. Live third-party payment gateway checkout (e.g., Razorpay live mode) is not enabled by default so no merchant keys are required.
-- **Email/SMS Delivery**: All 8 booking and application lifecycle notifications are stored in the database and displayed in the in-app Notification Center. External SMTP email/SMS delivery is not configured by default.
-- **Railway Schedules**: By design, Railway Assistance provides on-station platform/coach guidance and never fabricates live train running schedules.
+Java sources are under src/main/java/help. Accounts own citizen or helper profiles. A booking references a citizen, service and optional assigned helper. Offers link eligible helpers to pending bookings. Payments and reviews are unique per booking. Notifications and complaints belong to accounts. Events record transitions. Portraits are decoded, limited in size and re-encoded to PNG in MySQL. Only admins can retrieve them. Encrypt backups and test restoration. Review upgrades separately because table creation does not alter existing schemas.
+
+## HTTP API
+
+Prefix paths with /api. All writes use POST, a same-origin session cookie and the X-Quick header set to 1. Use JSON except for the multipart photo field named file. Do not enable permissive cross-origin access.
+
+| Area | GET | POST |
+| --- | --- | --- |
+| Public and account | services, community, me | auth/register, auth/login, logout, profile, password |
+| Citizen | bookings, bookings/{id} | citizen/bookings, citizen/review/{id}, bookings/{id}/cancel |
+| Assistant | worker/offers, me | worker/apply, worker/photo, worker/available/{true or false}, bookings/{id}/{accept, reject, start or complete} |
+| Shared | support, notices | support, notices/read |
+| Admin | admin/people, admin/applications, admin/photo/{id}, admin/services, admin/complaints, admin/events, bookings | admin/services, admin/decision/{id}/{APPROVED, REJECTED, ENABLE or SUSPEND}, admin/complaints/{id}, admin/payment/{id}, bookings/{id}/cancel |
+
+Dashboard counts use role-scoped responses. Notices poll every 30 seconds on visible tabs.
+
+## Verification and deployment
+
+See [QA.md](QA.md) for tests and limitations. Build a container with `docker build -t quickhelp .`. Docker runs the test suite during packaging. The final image runs Java 21 as a non-root user. Render can use render.yaml from the repository root. Provide managed MySQL separately, set the secret variables in the hosting dashboard and use a provider-verified JDBC URL with sslMode=VERIFY_IDENTITY and its CA trust chain. Configure HTTPS, HTTPS=true for cookies and a private database network. Verify /api/services, database persistence, TLS and session cookies after deployment.
+
+Run one server until sessions and throttling have shared storage. Configure edge limits for requests, authentication and uploads. Public operation also needs privacy and security reviews, backup restoration tests, a retention policy, a real assistant vetting process, accessibility checks and load testing. Future work includes coordinated notifications, better translation coverage and an optional verified payment integration.
+
+## Payment and notification update
+
+For an existing original MySQL schema, run migrations/002-payment-void.sql **once**, before starting this version. Verify that the existing check constraint is payments_chk_1. Take a backup before upgrading a hosted database. Fresh installations use the new schema directly. Void bookings retain the original estimate for audit purposes. The UI shows zero due, and the payment state is VOID after cancellation, rejection or automatic expiry. Earlier PAID and REFUNDED records are preserved.
+
+### Optional sandbox checkout
+
+Use only a separate sandbox database. By default checkout is disabled. Set RAZORPAY_KEY_ID to a test-mode key beginning with rzp_test_ and RAZORPAY_KEY_SECRET on the server. Live keys are deliberately unsupported. Sign in as the booking owner, select a completed unpaid booking and choose Test checkout. Open the returned hosted link in a new tab. After a test payment, return to the booking and select Check test payment. The authenticated POST /api/citizen/checkout/{id} endpoint creates or checks one link for that booking. The backend retrieves payment status directly from Razorpay and checks the stored link ID, booking reference, currency, expected amount and amount paid before marking it paid. A browser redirect cannot settle a payment. Sandbox payments contribute to the sandbox dashboard. Do not mix test and real accounts.
+
+Admin status edits are disabled once a provider link is attached. There is no automatic webhook, expired-link replacement, real-money refund or settlement reconciliation. Review abandoned links at the provider. Use the original manual tracking mode on the main database.
+
+### Optional alerts
+
+Keep keys in server-side configuration only. The example file lists every variable. These alerts supplement in-app messages. Use verified, consenting test recipients only. For email configure RESEND_API_KEY, ALERT_FROM and ALERT_EMAIL_ALLOWLIST. For text configure TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM and ALERT_SMS_ALLOWLIST. Allowlist entries are exact comma-separated values without spaces. SMS numbers require a leading plus and country code. No outbound delivery is enabled without both a configured channel and an approved recipient.
+
+Open Profile and opt in. GET and POST /api/alerts read and update preferences. Only notices created after the preference change are eligible. Phone changes turn off SMS. A scheduled worker checks for new notices every 30 seconds. Only a generic sign-in reminder is sent. The deliveries table records QUEUED, ACCEPTED, SKIPPED or FAILED. Provider acceptance does not prove receipt. No automatic retries are made to avoid duplicate sends. Check errors and operator configuration before enabling paid traffic.
+
+### Hosting checklist
+
+Use the Dockerfile and render.yaml with a new Render web service and a separately provisioned managed MySQL database. Deploy the current main branch using a separate database for this rebuild. Store optional keys only in the host secret settings. Verify HTTPS, private database connectivity, service health, sign-in and receipt handling with test credentials before inviting users.

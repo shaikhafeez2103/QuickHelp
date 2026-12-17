@@ -1,25 +1,20 @@
 services:
   - type: web
-    name: quick-help-platform
+    name: quickhelp
     runtime: docker
-    plan: free
-    healthCheckPath: /actuator/health
+    healthCheckPath: /api/services
     envVars:
-      - key: PORT
-        value: 8080
-      - key: SPRING_PROFILES_ACTIVE
-        value: mysql
-      - key: SPRING_DATASOURCE_URL
+      - key: DB_URL
         sync: false
-      - key: SPRING_DATASOURCE_USERNAME
+      - key: DB_USER
         sync: false
-      - key: SPRING_DATASOURCE_PASSWORD
+      - key: DB_PASSWORD
         sync: false
-      - key: APP_JWT_SECRET
-        generateValue: true
-      - key: APP_ADMIN_EMAIL
-        value: admin@quickhelp.in
-      - key: APP_ADMIN_PASSWORD
+      - key: ADMIN_EMAIL
         sync: false
-      - key: APP_UPLOAD_DIR
-        value: /app/uploads
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: HTTPS
+        value: "true"
+      - key: TZ
+        value: Asia/Kolkata
