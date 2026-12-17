@@ -1,0 +1,10 @@
+target/
+.env*
+!.env.example
+*.log
+*.mv.db
+*.trace.db
+.vscode/
+.idea/
+__pycache__/
+.local/
