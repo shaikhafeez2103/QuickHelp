@@ -11,18 +11,22 @@ import java.time.*;
 import java.sql.Timestamp;
 @RestController @RequestMapping("/api") @Transactional
 class Bookings{
- final Data d;
- Bookings(Data d){this.d=d;}
+ final Data d; final Checkout checkout;
+ Bookings(Data d,Checkout checkout){this.d=d;this.checkout=checkout;}
  @org.springframework.scheduling.annotation.Scheduled(fixedDelay=60000)
  public void expire(){
   var due=d.list("select id,citizen,helper from bookings where (status='PENDING' and starts<=current_timestamp) or (status='ACCEPTED' and ends<=current_timestamp) order by id limit 100 for update");
   for(var b:due){
    long id=id(b,"id");
    d.write("update bookings set status='CANCELLED' where id=?",id);
+   voidPending(id);
    d.write("insert into events(actor,booking,action) values(null,?,'Expired automatically')",id);
    d.tell(b.get("citizen"),"Booking #"+id+" expired");
    d.tell(b.get("helper"),"Booking #"+id+" expired");
   }
+ }
+ private void voidPending(long id){
+  d.write("update payments set state='VOID' where booking=? and state='PENDING'",id);
  }
  record Request(@Positive long service,@NotNull LocalDateTime starts,@Min(1) @Max(8) int duration,@NotBlank @Size(max=200) String location,@NotNull @Size(max=400) String notes,@Positive int rate){}
  static void offerOpen(Data d,long uid){
@@ -62,6 +66,8 @@ class Bookings{
  }
  @GetMapping("/bookings/{id}") Map<String,Object> details(@AuthenticationPrincipal Long u,@PathVariable long id){
   var b=d.one(SELECT+" where b.id=? and (b.citizen=? or b.helper=? or ?='ADMIN')",id,u,u,role(u));
+  b.put("testMode",checkout.ready());
+  b.put("linked",d.count("select count(*) from checkout where booking=?",id)>0);
   b.put("timeline",d.list("select action,created from events where booking=? order by id",id));return b;
  }
  @PostMapping("/bookings/{id}/{action}") void transition(@AuthenticationPrincipal Long u,@PathVariable long id,@PathVariable String action){
@@ -98,6 +104,7 @@ class Bookings{
    }
   }
   d.write("update bookings set helper=?,status=?,completed=? where id=?",helper,next,next.equals("COMPLETED")?Timestamp.valueOf(LocalDateTime.now()):null,id);
+  if(Set.of("CANCELLED","REJECTED").contains(next))voidPending(id);
   d.log(u,id,next);d.tell(b.get("citizen"),"Booking #"+id+" "+next);d.tell(helper,"Booking #"+id+" "+next);
  }
  record Review(@Min(1) @Max(5)int rating,@NotBlank @Size(max=500)String feedback){}
@@ -108,6 +115,7 @@ class Bookings{
  record Payment(@NotNull @Pattern(regexp="PAID|FAILED|REFUNDED")String state,@NotBlank @Pattern(regexp="[a-zA-Z0-9_-]{3,90}")String reference){}
  @PostMapping("/admin/payment/{id}") void pay(@AuthenticationPrincipal Long u,@PathVariable long id,@Valid @RequestBody Payment p){
   var b=d.one("select state,citizen,helper from payments join bookings on booking=id where id=? and status='COMPLETED' for update",id);
+  need(d.count("select count(*) from checkout where booking=?",id)==0,"Use the payment provider for this booking.");
   need(switch(b.get("state").toString()){case "PENDING","FAILED"->!p.state.equals("REFUNDED");case "PAID"->p.state.equals("REFUNDED");default->false;},"Invalid payment change.");
   d.write("update payments set state=?,reference=? where booking=?",p.state,p.reference,id);
   String msg="Payment "+p.state;d.log(u,id,msg);d.tell(b.get("citizen"),msg+" #"+id);d.tell(b.get("helper"),msg+" #"+id);

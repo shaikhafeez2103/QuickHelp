@@ -40,6 +40,7 @@ class Accounts {
   m.put("unread",d.count("select count(*) from notices where uid=? and seen=false",u));return m;
  }
  @PostMapping("/profile") void edit(@AuthenticationPrincipal Long u,@Valid @RequestBody Identity p){
+  if(!p.phone.equals(d.one("select phone from accounts where id=? for update",u).get("phone")))d.write("update alertprefs set smson=false where uid=?",u);
   d.write("update accounts set name=?,phone=? where id=?",p.name,p.phone,u);
   d.write("update citizens set address=? where uid=?",p.address,u);
   d.log(u,null,"Updated profile");

@@ -148,3 +148,129 @@ You already have a booking at that time.|ఆ సమయంలో ఇప్పట�
 Voice is unavailable. Use the text on screen.|వాయిస్ అందుబాటులో లేదు. తెరపై ఉన్న వివరాలు చూడండి.|आवाज़ उपलब्ध नहीं है। स्क्रीन पर लिखे निर्देश देखें।
 Use the microphone for instructions? Your browser may send speech for processing. Avoid private information and review the text.|మైక్రోఫోన్ వాడాలా? బ్రౌజర్ మీ మాటలను పంపవచ్చు. వ్యక్తిగత వివరాలు చెప్పకండి. వచనం సరిచూడండి.|माइक्रोफ़ोन इस्तेमाल करें? ब्राउज़र आवाज़ भेज सकता है। निजी जानकारी न दें और लिखा हुआ जाँचें।
 `.trim().split('\n').map(line=>{const [key,...values]=line.split('|');return [key,values]})))
+Object.assign(words,Object.fromEntries(`
+VOID|చెల్లించాల్సిన అవసరం లేదు|कोई भुगतान देय नहीं
+PAID|చెల్లించారు|भुगतान हुआ
+REFUNDED|తిరిగి చెల్లించారు|राशि लौटाई गई
+FAILED|విఫలమైంది|विफल
+ADMIN|నిర్వాహకుడు|प्रशासक
+APPROVED|ఆమోదించారు|मंज़ूर
+ASSISTANT|సహాయకుడు|सहायक
+CITIZEN|పౌరుడు|नागरिक
+Access denied.|అనుమతి లేదు.|अनुमति नहीं है।
+Active|అందుబాటులో ఉంది|सक्रिय
+Activity log|చర్యల చరిత్ర|गतिविधि विवरण
+Add service|సేవ చేర్చండి|सेवा जोड़ें
+Applications|దరఖాస్తులు|आवेदन
+Approve|ఆమోదించండి|मंज़ूर करें
+Assistants|సహాయకులు|सहायक
+Category|వర్గం|श्रेणी
+Check your login.|లాగిన్ వివరాలు చూడండి.|लॉग इन विवरण जाँचें।
+Citizen account required|పౌర ఖాతా అవసరం|नागरिक खाता ज़रूरी है
+Citizens|పౌరులు|नागरिक
+Complaints|ఫిర్యాదులు|शिकायतें
+Description|వివరణ|विवरण
+Documents|పత్రాలు|दस्तावेज़
+ENABLE|ప్రారంభించండి|सक्रिय करें
+Edit|సవరించండి|बदलें
+Enable|ప్రారంభించండి|सक्रिय करें
+File too large.|ఫైలు చాలా పెద్దది.|फ़ाइल बहुत बड़ी है।
+Home|ముఖపుట|होम
+Hourly rate|గంటకు రుసుము|प्रति घंटे की दर
+Inactive|అందుబాటులో లేదు|निष्क्रिय
+Instructions|సూచనలు|निर्देश
+Manage services|సేవల నిర్వహణ|सेवा प्रबंधन
+Maximum 1 MB|గరిష్ఠంగా 1 MB|अधिकतम 1 MB
+Name|పేరు|नाम
+Page unavailable|పేజీ అందుబాటులో లేదు|पेज उपलब्ध नहीं है
+Pending applications|పెండింగ్ దరఖాస్తులు|लंबित आवेदन
+Photo saved|ఫోటో నమోదైంది|फ़ोटो सहेजी गई
+Please check your connection and try again.|కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.|कनेक्शन जाँचकर फिर प्रयास करें।
+Please sign in again.|మళ్లీ లాగిన్ అవ్వండి.|फिर से लॉग इन करें।
+Profile photo · JPEG/PNG ≤ 1 MB|ఫోటో · JPEG/PNG ≤ 1 MB|प्रोफ़ाइल फ़ोटो · JPEG/PNG ≤ 1 MB
+Rating (1–5)|రేటింగ్ (1–5)|रेटिंग (1–5)
+Receipt reference (no bank details)|రసీదు సంఖ్య (బ్యాంకు వివరాలు వద్దు)|रसीद संख्या (बैंक विवरण न दें)
+Record this payment status?|చెల్లింపు స్థితి నమోదు చేయాలా?|भुगतान स्थिति दर्ज करें?
+Record unavailable.|వివరాలు అందుబాటులో లేవు.|रिकॉर्ड उपलब्ध नहीं है।
+Recorded paid|నమోదైన చెల్లింపులు|दर्ज भुगतान
+Reply|జవాబు పంపండి|जवाब दें
+Response|జవాబు|जवाब
+SUSPEND|నిలిపివేయండి|निलंबित करें
+Sign in with a citizen account to book assistance.|బుకింగ్ కోసం పౌర ఖాతాతో లాగిన్ అవ్వండి.|बुकिंग के लिए नागरिक खाते से लॉग इन करें।
+Suspend|నిలిపివేయండి|निलंबित करें
+Too many requests. Try again in a minute.|ఒక నిమిషం తర్వాత ప్రయత్నించండి.|एक मिनट बाद फिर प्रयास करें।
+Try again|మళ్లీ ప్రయత్నించండి|फिर प्रयास करें
+Upload|అప్‌లోడ్|अपलोड करें
+Users|వినియోగదారులు|उपयोगकर्ता
+Search|వెతకండి|खोजें
+Record payment|చెల్లింపు నమోదు|भुगतान दर्ज करें
+Status|స్థితి|स्थिति
+Tracking only. No money is transferred.|నమోదు మాత్రమే. డబ్బు బదిలీ జరగదు.|केवल रिकॉर्ड के लिए। कोई धन हस्तांतरण नहीं होगा।
+Test checkout|పరీక్ష చెల్లింపు|परीक्षण भुगतान
+Check test payment|పరీక్ష చెల్లింపు చూడండి|परीक्षण भुगतान जाँचें
+Open test payment link|పరీక్ష లింక్ తెరవండి|परीक्षण लिंक खोलें
+Test mode only. Do not use real money.|పరీక్ష మాత్రమే. నిజమైన డబ్బు వాడకండి.|केवल परीक्षण। असली पैसे इस्तेमाल न करें।
+Email alerts|ఈమెయిల్ సూచనలు|ईमेल सूचनाएँ
+SMS alerts|SMS సూచనలు|एसएमएस सूचनाएँ
+In-app alerts are on. External alerts require a configured provider and an approved address.|యాప్‌లో సూచనలు వస్తాయి. ఇతర సూచనలకు సేవ, ఆమోదించిన చిరునామా అవసరం.|ऐप में सूचनाएँ चालू हैं। अन्य सूचनाओं के लिए सेवा और स्वीकृत पता चाहिए।
+Save alerts|సూచనలు సేవ్ చేయండి|सूचनाएँ सहेजें
+On|ఆన్|चालू
+Off|ఆఫ్|बंद
+New support request|కొత్త సహాయ అభ్యర్థన|नया सहायता अनुरोध
+Application|దరఖాస్తు|आवेदन
+New application|కొత్త దరఖాస్తు|नया आवेदन
+Reply to support request|అభ్యర్థనకు జవాబు|अनुरोध का जवाब
+Review for booking|బుకింగ్ సమీక్ష|बुकिंग की समीक्षा
+expired|గడువు ముగిసింది|समय समाप्त
+Expired automatically|గడువు ముగిసింది|समय समाप्त
+Assistant declined|సహాయకుడు తిరస్కరించారు|सहायक ने मना किया
+Reviewed|సమీక్షించారు|समीक्षा हुई
+ACCEPT|అంగీకరించండి|स्वीकार करें
+REJECT|తిరస్కరించండి|अस्वीकार करें
+START|ప్రారంభించండి|शुरू करें
+COMPLETE|పూర్తి చేయండి|पूरा करें
+CANCEL|రద్దు చేయండి|रद्द करें
+`.trim().split('\n').map(line=>{const [key,...values]=line.split('|');return [key,values]})))
+Object.assign(words,Object.fromEntries(`
+New request|కొత్త అభ్యర్థన|नया अनुरोध
+declined by one assistant. Still open.|ఒకరు తిరస్కరించారు. ఇతరుల కోసం వేచి ఉంది.|एक सहायक ने मना किया। अनुरोध अभी खुला है।
+Application unavailable.|దరఖాస్తు అందుబాటులో లేదు.|आवेदन उपलब्ध नहीं है।
+An application already exists.|దరఖాస్తు ఇప్పటికే ఉంది.|आवेदन पहले से मौजूद है।
+Approval required.|ఆమోదం అవసరం.|मंज़ूरी ज़रूरी है।
+Assistant access only.|సహాయకులకు మాత్రమే.|केवल सहायकों के लिए।
+Cannot change this account.|ఈ ఖాతా మార్చలేరు.|यह खाता बदला नहीं जा सकता।
+Check your current password.|ప్రస్తుత పాస్‌వర్డ్ చూడండి.|वर्तमान पासवर्ड जाँचें।
+Choose a future time within one year.|ఏడాది లోపు రాబోయే సమయం ఎంచుకోండి.|एक वर्ष के अंदर आने वाला समय चुनें।
+Choose a JPG or PNG up to 1400 pixels.|1400 పిక్సెల్స్ వరకు JPG లేదా PNG ఎంచుకోండి.|1400 पिक्सेल तक की JPG या PNG चुनें।
+Delivery channel unavailable.|సందేశ సేవ అందుబాటులో లేదు.|संदेश सेवा उपलब्ध नहीं है।
+Finish your current service first.|ముందుగా ప్రస్తుత సేవ పూర్తి చేయండి.|पहले वर्तमान सेवा पूरी करें।
+Invalid booking step.|బుకింగ్ దశ సరిగా లేదు.|बुकिंग का चरण गलत है।
+Invalid checkout response.|చెల్లింపు సమాచారం సరిగా లేదు.|भुगतान का जवाब अमान्य है।
+Not your booking.|ఇది మీ బుకింగ్ కాదు.|यह आपकी बुकिंग नहीं है।
+Only pending applications allow changes.|ఆమోదం కోసం వేచివున్న దరఖాస్తులను మాత్రమే మార్చవచ్చు.|केवल लंबित आवेदन बदल सकते हैं।
+Payment already settled.|చెల్లింపు పూర్తయింది.|भुगतान पहले हो चुका है।
+Payment not verified.|చెల్లింపు నిర్ధారణ కాలేదు.|भुगतान की पुष्टि नहीं हुई।
+Invalid payment change.|చెల్లింపు స్థితి మార్చలేరు.|भुगतान की स्थिति नहीं बदल सकते।
+Price changed. Review your booking again.|ధర మారింది. బుకింగ్ మళ్లీ చూడండి.|कीमत बदली है। बुकिंग फिर जाँचें।
+Start within 15 minutes of the appointment or during its scheduled time.|బుకింగ్‌కు 15 నిమిషాల ముందు నుంచి నిర్ణీత సమయం ముగిసే లోపు ప్రారంభించండి.|तय समय से 15 मिनट पहले या सेवा अवधि के दौरान शुरू करें।
+Test checkout is unavailable.|పరీక్ష చెల్లింపు అందుబాటులో లేదు.|परीक्षण भुगतान उपलब्ध नहीं है।
+Test payment verified|పరీక్ష చెల్లింపు నిర్ధారించారు|परीक्षण भुगतान की पुष्टि हुई
+This assignment is unavailable.|ఈ పని అందుబాటులో లేదు.|यह काम उपलब्ध नहीं है।
+This booking cannot be cancelled.|ఈ బుకింగ్ రద్దు చేయలేరు.|यह बुकिंग रद्द नहीं हो सकती।
+This request has expired.|అభ్యర్థన గడువు ముగిసింది.|अनुरोध का समय समाप्त हुआ।
+This request is unavailable.|అభ్యర్థన అందుబాటులో లేదు.|अनुरोध उपलब्ध नहीं है।
+Use the payment provider for this booking.|ఈ బుకింగ్‌కు చెల్లింపు సేవ వాడండి.|इस बुकिंग के लिए भुगतान सेवा का उपयोग करें।
+You have a conflicting appointment.|ఆ సమయంలో మరో పని ఉంది.|उस समय आपकी दूसरी बुकिंग है।
+Check the required fields and try again.|వివరాలు తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.|ज़रूरी विवरण जाँचकर फिर प्रयास करें।
+This entry already exists.|ఇది ఇప్పటికే ఉంది.|यह पहले से मौजूद है।
+Signed in|లాగిన్ అయ్యారు|लॉग इन सफल
+Updated profile|ప్రొఫైల్ మార్చారు|प्रोफ़ाइल बदली गई
+Applied to assist|సహాయక దరఖాస్తు చేశారు|सहायक आवेदन भेजा
+Registered CITIZEN|పౌర నమోదు|नागरिक पंजीकरण
+Registered ASSISTANT|సహాయక నమోదు|सहायक पंजीकरण
+Password changed|పాస్‌వర్డ్ మార్చారు|पासवर्ड बदला गया
+Updated service|సేవ మార్చారు|सेवा बदली गई
+Replied to request|అభ్యర్థనకు సమాధానం|अनुरोध का उत्तर
+Skip navigation|నేరుగా విషయానికి వెళ్లండి|सामग्री पर जाएँ
+Voice requires an available device and browser permission.|వాయిస్ కోసం పరికరం, బ్రౌజర్ అనుమతి అవసరం.|आवाज़ के लिए उपकरण और ब्राउज़र की अनुमति आवश्यक है।
+`.trim().split('\n').map(line=>{const [key,...values]=line.split('|');return [key,values]})))

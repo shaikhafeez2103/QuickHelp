@@ -44,3 +44,9 @@ The recorded local run used a fresh dedicated database before handover. Syntheti
 ## Limits
 
 No physical phone, microphone, screen reader, actual payment, hosted Render environment or managed production database was verified. No external messages were sent. Speech and language support depend on the browser. Some admin text, service content and server messages fall back to English. Expiry scheduling, simultaneous multi-process races, all screen-reader interactions, the interactive local password prompt and every individual button were not exhaustively tested. Notifications are in-app only. Approvals rely on manual operator review. Use synthetic data until deployment and privacy reviews are complete.
+
+## Additional verification
+
+The updated Maven suite contains nine tests, including expired booking closure, rejected and cancelled payment state, disabled notification channels and the payment verification predicate. Tests of the predicate use local test values and do not claim provider connectivity. The MySQL migration was first applied to the isolated QA schema containing an older cancelled booking.
+
+The extended Chrome suite runs on port 8199 and checks the original workflow plus profile edits, password changes, cancellation, history, user search areas, the activity log and refund tracking. Run python qa/mobile.py for the Hindi and Telugu Pixel 7 emulation checks, including denied microphone permission, manual fallback and zero due after cancellation. The voice read-aloud test observed browser speech synthesis start and stop, without evaluating audio quality. External providers, live speech transcription, physical hardware and hosted deployment are still unverified.

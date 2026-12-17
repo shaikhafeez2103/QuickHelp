@@ -1,8 +1,8 @@
 """Use only on an isolated local database. Creates labelled QA records."""
 from playwright.sync_api import sync_playwright,expect
 import os,datetime,uuid,secrets
-base=os.environ.get("QA_URL","http://127.0.0.1:8198")
-assert base in ('http://127.0.0.1:8198','http://127.0.0.1:8199')
+base=os.environ.get("QA_URL","http://127.0.0.1:8199")
+assert base=='http://127.0.0.1:8199'
 run=uuid.uuid4().hex[:10]
 pw=secrets.token_urlsafe(18)
 err=[]
@@ -68,6 +68,19 @@ with sync_playwright() as w:
   c.locator('a[href="#notices"]').click();click(c,'Mark all as read');ready(c,'COMPLETED')
   click(c,'Log out');ready(c,'Helping You')
   log('Support reply, notifications, sign out')
+  click(c,'Log in');fill(c,email=run+'citizen@example.org',password=pw);submit(c);ready(c,'Welcome')
+  click(c,'Profile');fill(c,name='Updated citizen',address='QA Town');submit(c);c.wait_for_timeout(700);c.reload();expect(c.locator('[name=name]')).to_have_value('Updated citizen')
+  click(c,'Overview');click(c,'Book Assistance');click(c,'Railway');c.locator('[data-act^=select]').click()
+  fill(c,starts=(day+datetime.timedelta(days=2)).strftime('%Y-%m-%dT%H:%M'),duration=1);submit(c)
+  fill(c,location='Station');submit(c);click(c,'Next');click(c,'Book My Assistance');ready(c,'Waiting for an assistant.')
+  action(c,'Cancel booking');ready(c,'CANCELLED');ready(c,'No payment due');click(c,'History');ready(c,'CANCELLED')
+  log('Sign back in, profile persistence, cancellation and history')
+  click(c,'Profile');fill(c,current=pw,replacement=pw+'Z');c.locator('form[data-form=password] button').click()
+  c.wait_for_url('**/#login');fill(c,email=run+'citizen@example.org',password=pw+'Z');submit(c);ready(c,'Updated citizen')
+  log('Password change and login with new password')
+  click(a,'Activity log');ready(a,'CANCELLED');click(a,'Users');ready(a,'Updated citizen')
+  a.goto(base+'/#detail/'+bid);ready(a,'Record payment');fill(a,reference='refund'+run);submit(a);a.locator('dialog [value=yes]').click();ready(a,'refund'+run)
+  log('Admin activity log, users and refund tracking')
  finally:
   print('Errors',err[:10],flush=True)
 

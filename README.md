@@ -80,3 +80,23 @@ Dashboard counts use role-scoped responses. Notices poll every 30 seconds on vis
 See [QA.md](QA.md) for tests and limitations. Build a container with `docker build -t quickhelp .`. Docker runs the test suite during packaging. The final image runs Java 21 as a non-root user. Render can use render.yaml from the repository root. Provide managed MySQL separately, set the secret variables in the hosting dashboard and use a provider-verified JDBC URL with sslMode=VERIFY_IDENTITY and its CA trust chain. Configure HTTPS, HTTPS=true for cookies and a private database network. Verify /api/services, database persistence, TLS and session cookies after deployment.
 
 Run one server until sessions and throttling have shared storage. Configure edge limits for requests, authentication and uploads. Public operation also needs privacy and security reviews, backup restoration tests, a retention policy, a real assistant vetting process, accessibility checks and load testing. Future work includes coordinated notifications, better translation coverage and an optional verified payment integration.
+
+## Payment and notification update
+
+For an existing original MySQL schema, run migrations/002-payment-void.sql **once**, before starting this version. Verify that the existing check constraint is payments_chk_1. Take a backup before upgrading a hosted database. Fresh installations use the new schema directly. Void bookings retain the original estimate for audit purposes. The UI shows zero due, and the payment state is VOID after cancellation, rejection or automatic expiry. Earlier PAID and REFUNDED records are preserved.
+
+### Optional sandbox checkout
+
+Use only a separate sandbox database. By default checkout is disabled. Set RAZORPAY_KEY_ID to a test-mode key beginning with rzp_test_ and RAZORPAY_KEY_SECRET on the server. Live keys are deliberately unsupported. Sign in as the booking owner, select a completed unpaid booking and choose Test checkout. Open the returned hosted link in a new tab. After a test payment, return to the booking and select Check test payment. The authenticated POST /api/citizen/checkout/{id} endpoint creates or checks one link for that booking. The backend retrieves payment status directly from Razorpay and checks the stored link ID, booking reference, currency, expected amount and amount paid before marking it paid. A browser redirect cannot settle a payment. Sandbox payments contribute to the sandbox dashboard. Do not mix test and real accounts.
+
+Admin status edits are disabled once a provider link is attached. There is no automatic webhook, expired-link replacement, real-money refund or settlement reconciliation. Review abandoned links at the provider. Use the original manual tracking mode on the main database.
+
+### Optional alerts
+
+Keep keys in server-side configuration only. The example file lists every variable. These alerts supplement in-app messages. Use verified, consenting test recipients only. For email configure RESEND_API_KEY, ALERT_FROM and ALERT_EMAIL_ALLOWLIST. For text configure TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM and ALERT_SMS_ALLOWLIST. Allowlist entries are exact comma-separated values without spaces. SMS numbers require a leading plus and country code. No outbound delivery is enabled without both a configured channel and an approved recipient.
+
+Open Profile and opt in. GET and POST /api/alerts read and update preferences. Only notices created after the preference change are eligible. Phone changes turn off SMS. A scheduled worker checks for new notices every 30 seconds. Only a generic sign-in reminder is sent. The deliveries table records QUEUED, ACCEPTED, SKIPPED or FAILED. Provider acceptance does not prove receipt. No automatic retries are made to avoid duplicate sends. Check errors and operator configuration before enabling paid traffic.
+
+### Hosting checklist
+
+Use the Dockerfile and render.yaml with a new Render web service and a separately provisioned managed MySQL database. The service must use the new source tree rather than the previous QuickHelp repository. Store optional keys only in the host secret settings. Verify HTTPS, private database connectivity, service health, sign-in and receipt handling with test credentials before inviting users.

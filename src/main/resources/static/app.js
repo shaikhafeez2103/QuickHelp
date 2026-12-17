@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), root=$('main'), header=$('header')
 let lang=localStorage.language||'en', easy=localStorage.easy==='true',user,services=[],draft={},page='',serial=0,timer,busy=false
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
-const t=k=>Object.hasOwn(words,k)&&words[k]?.[lang==='te'?0:1]&&lang!=='en'?words[k][lang==='te'?0:1]:k
+const t=k=>lang==='en'&&k==='VOID'?'No payment due':Object.hasOwn(words,k)&&words[k]?.[lang==='te'?0:1]&&lang!=='en'?words[k][lang==='te'?0:1]:k
 const icon=i=>i?`<img src="/icons/${i}.svg" alt="" class="ico">`:''
 const link=(path,label,cls='soft',i='')=>`<a href="#${path}" class="btn ${cls} ${page===path?'active':''}">${icon(i)}${esc(t(label))}</a>`
 const button=(a,label,cls='',i='')=>`<button type="button" data-act="${a}" class="${cls}">${icon(i)}${esc(t(label))}</button>`
@@ -16,6 +16,13 @@ const grid=(list,render)=>list.length?'<div class="grid">'+list.map(render).join
 const money=n=>'₹'+Number(n).toLocaleString('en-IN')
 const date=x=>new Date(x).toLocaleString(lang+'-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})+' IST'
 const role=()=>user?.kind, citizen=()=>role()==='CITIZEN',worker=()=>role()==='ASSISTANT',admin=()=>role()==='ADMIN'
+function message(x){
+ if(lang==='en'||!x)return x
+ const m=x.match(/^(.*?)( #\d+)?(?: (PENDING|ACCEPTED|COMPLETED|CANCELLED|IN_PROGRESS|APPROVED|REJECTED|FAILED|REFUNDED|PAID|expired|declined by one assistant[.] Still open[.]))?$/)
+ if(!m)return t(x)
+ const first=m[1].replace(/^(APPROVED|REJECTED|ENABLE|SUSPEND) account$/,(_,v)=>t(v))
+ return t(first)+(m[2]||'')+(m[3]?' '+t(m[3]):'')
+}
 function toast(x){clearTimeout(timer);$('#toast').hidden=false;$('#toast').textContent=t(x);timer=setTimeout(()=>$('#toast').hidden=true,5200)}
 async function api(path,data){
  const file=data instanceof FormData
@@ -35,7 +42,7 @@ function confirmAction(text){
 }
 const brand=`<a class="brand" href="#home"><img alt="" src="/icons/hand-heart.svg">Quick Help</a>`
 function shell(){
- document.body.classList.toggle('easy',easy);document.documentElement.lang=lang
+ document.body.classList.toggle('easy',easy);document.documentElement.lang=lang;$('.skip').textContent=t('Skip navigation')
  header.innerHTML='<div class="wrap">'+brand+'<nav>'+link('services','Services','plain')+link('help','Help Center','plain')+(user?link('dashboard','Dashboard','plain')+link('notices',t('Notifications')+' '+user.unread,'soft','bell'):'')+'</nav>'+row(`<select aria-label="Language" id="lang"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>`+button('easy',easy?'Standard view':'Easy Mode','mint','accessibility')+(user?button('logout','Log out','soft'):link('login','Log in','')) )+'</div>'
  $('#lang').value=lang
  $('footer').innerHTML='<div class="split">'+brand+row(link('help','Help Center','plain')+link('contact','Contact','plain')+button('speak','Read aloud','soft','volume-2'))+'</div>'+note(t('Quick Help is not an emergency service. For urgent danger, contact local emergency services.'))
@@ -86,7 +93,7 @@ const closed=b=>['COMPLETED','CANCELLED','REJECTED'].includes(b.status)
 const stats=pairs=>'<div class="stats">'+pairs.map(([l,v])=>card('<small>'+t(l)+'</small><strong>'+esc(v)+'</strong>')).join('')+'</div>'
 function box(b,offer=false){
  const id=b.id
- return card(`<div class="split"><b>#${id}</b>${tag(b.status)}</div><h3>${esc(t(b.title))}</h3><p>${date(b.starts)} · ${b.duration} h<br>${money(b.total)} ${offer?'':(' · '+esc(b.assistant||t('Awaiting assistant')))}</p>`+(b.rating?'<strong>★ '+b.rating+' / 5</strong><p>'+esc(b.feedback)+'</p>':'')+row(offer?button('accept:'+id,'Accept')+button('reject:'+id,'Reject','danger'):link('detail/'+id,'View details','soft','chevron-right')))
+ return card(`<div class="split"><b>#${id}</b>${tag(b.status)}</div><h3>${esc(t(b.title))}</h3><p>${date(b.starts)} · ${b.duration} h<br>${money(b.state==='VOID'?0:b.total)} ${offer?'':(' · '+esc(b.assistant||t('Awaiting assistant')))}</p>`+(b.rating?'<strong>★ '+b.rating+' / 5</strong><p>'+esc(b.feedback)+'</p>':'')+row(offer?button('accept:'+id,'Accept')+button('reject:'+id,'Reject','danger'):link('detail/'+id,'View details','soft','chevron-right')))
 }
 function browse(list,off=false){return grid(list,b=>box(b,off))}
 async function dashboard(){
@@ -110,8 +117,9 @@ function detail(b){
  if(worker()&&b.status==='IN_PROGRESS')actions+=button('complete:'+id,'Complete service')
  let extra=''
  if(citizen()&&b.status==='COMPLETED'&&!b.rating)extra=card('<h2>'+t('Leave a review')+'</h2>'+form('review:'+id,field('rating','Rating (1–5)','number',5,'min="1" max="5" required')+area('feedback','Feedback','',500),'Submit review'))
- if(admin()&&b.status==='COMPLETED'&&b.state!=='REFUNDED')extra=card('<h2>Record payment</h2><p>Tracking only. No money is transferred.</p>'+form('pay:'+id,'<label>Status<select name="state">'+(b.state==='PAID'?'<option>REFUNDED</option>':'<option>PAID</option><option>FAILED</option>')+'</select></label>'+field('reference','Receipt reference (no bank details)','text','','required pattern="[A-Za-z0-9_\\-]{3,90}"')))
- return narrow(t('Booking')+' #'+id,card(tag(b.status)+'<h2>'+esc(t(b.title))+'</h2><p>'+date(b.starts)+' · '+b.duration+' h</p><b>'+esc(b.location)+'</b><p>'+esc(b.notes)+'</p>'+t('Assistant')+' · '+esc(b.assistant||t('Awaiting assistant'))+(!citizen()?'<p>'+esc(b.customer)+' · '+esc(b.contact)+'</p>':'')+'<hr><b>'+money(b.rate)+' × '+b.duration+' = '+money(b.total)+'</b><p>'+t('Payment')+' · '+t(b.state)+' '+esc(b.reference)+'</p>'+note(t(({PENDING:'Waiting for an assistant. Check notifications for updates.',ACCEPTED:'Meet at the agreed time and location.',IN_PROGRESS:'Your assistant is currently helping you.',COMPLETED:'Service complete. Check your payment status.',CANCELLED:'This booking was cancelled.',REJECTED:'No assistant accepted. Try another time.'})[b.status]))+row(actions))+extra+card('<h2>'+t('History')+'</h2>'+b.timeline.map(x=>'<p>'+esc(t(x.action))+' · '+date(x.created)+'</p>').join(''))+link('bookings','Bookings'))
+ if(citizen()&&b.testMode&&b.status==='COMPLETED'&&['PENDING','FAILED'].includes(b.state))extra+=card(note(t('Test mode only. Do not use real money.'))+'<div id="paymentLink"></div>'+button('checkout:'+id,b.linked?'Check test payment':'Test checkout'))
+ if(admin()&&!b.linked&&b.status==='COMPLETED'&&b.state!=='REFUNDED')extra=card('<h2>'+t('Record payment')+'</h2><p>'+t('Tracking only. No money is transferred.')+'</p>'+form('pay:'+id,'<label>'+t('Status')+'<select name="state">'+(b.state==='PAID'?'<option value=REFUNDED>'+t('REFUNDED')+'</option>':'<option value=PAID>'+t('PAID')+'</option><option value=FAILED>'+t('FAILED')+'</option>')+'</select></label>'+field('reference','Receipt reference (no bank details)','text','','required pattern="[A-Za-z0-9_\\-]{3,90}"')))
+ return narrow(t('Booking')+' #'+id,card(tag(b.status)+'<h2>'+esc(t(b.title))+'</h2><p>'+date(b.starts)+' · '+b.duration+' h</p><b>'+esc(b.location)+'</b><p>'+esc(b.notes)+'</p>'+t('Assistant')+' · '+esc(b.assistant||t('Awaiting assistant'))+(!citizen()?'<p>'+esc(b.customer)+' · '+esc(b.contact)+'</p>':'')+'<hr><b>'+(b.state==='VOID'?money(0):money(b.rate)+' × '+b.duration+' = '+money(b.total))+'</b><p>'+t('Payment')+' · '+t(b.state)+' '+esc(b.reference)+'</p>'+note(t(({PENDING:'Waiting for an assistant. Check notifications for updates.',ACCEPTED:'Meet at the agreed time and location.',IN_PROGRESS:'Your assistant is currently helping you.',COMPLETED:'Service complete. Check your payment status.',CANCELLED:'This booking was cancelled.',REJECTED:'No assistant accepted. Try another time.'})[b.status]))+row(actions))+extra+card('<h2>'+t('History')+'</h2>'+b.timeline.map(x=>'<p>'+esc(message(x.action))+' · '+date(x.created)+'</p>').join(''))+link('bookings','Bookings'))
 }
 function application(){
  let status=user.approval
@@ -119,23 +127,28 @@ function application(){
  (!status||status==='REJECTED'?card(form('apply',area('address','Address',user.address,200)+area('skills','Skills',user.skills,200)+area('experience','Experience',user.experience,200)+field('languages','Languages','text',user.languages,'maxlength="120" required')+field('hours','Availability','text',user.hours,'maxlength="120" required'),'Apply')):card('<p>'+[user.address,user.skills,user.experience,user.languages,user.hours].map(esc).join('<br>')+'</p>'))+
  (status==='PENDING'?card(form('photo',field('file','Profile photo · JPEG/PNG ≤ 1 MB','file','','accept="image/png,image/jpeg" required')+(user.hasphoto?note(t('Photo saved')):''),'Upload')):'')+link('dashboard','Dashboard'))
 }
-function profile(){
- return narrow('Profile',card('<b>'+esc(user.email)+'</b>'+form('profile',identity()+(citizen()?area('address','Address',user.address,200,false):'')))+card(form('password',pass('current','Current password')+pass('replacement','New password (10+ characters)'),'Change password')))
+async function profile(){
+ const pref=await api('alerts')
+ const toggle=(key,label)=>'<label>'+t(label)+'<select name="'+key+'">'+['Off','On'].map((x,i)=>'<option value="'+i+'" '+(i===Number(pref[key])?'selected':'')+'>'+t(x)+'</option>').join('')+'</select></label>'
+ const controls=(pref.mailReady||pref.email?toggle('email','Email alerts'):'')+(pref.smsReady||pref.sms?toggle('sms','SMS alerts'):'')
+ const alerts=card('<h2>'+t('Notifications')+'</h2>'+note(t('In-app alerts are on. External alerts require a configured provider and an approved address.'))+(controls?form('alerts',controls,'Save alerts'):''))
+
+ return narrow('Profile',card('<b>'+esc(user.email)+'</b>'+form('profile',identity()+(citizen()?area('address','Address',user.address,200,false):'')))+card(form('password',pass('current','Current password')+pass('replacement','New password (10+ characters)'),'Change password'))+alerts)
 }
 function editService(s={}){
- return narrow('Manage services',card(form('service:'+(s.id||0),field('name','Name','text',s.name,'maxlength="90" required')+field('category','Category','text',s.category,'maxlength="70" required')+area('description','Description',s.description,500)+area('instructions','Instructions',s.instructions)+area('documents','Documents',s.documents,200)+row(field('rate','Hourly rate','number',s.rate||60,'min="1" max="10000" required')+field('estimate','Estimated hours','number',s.estimate||1,'min="1" max="8" required'))+'<label>Availability<select name="active"><option value="yes">Active</option><option value="no" '+(s.active===false?'selected':'')+'>Inactive</option></select></label>')))
+ return narrow('Manage services',card(form('service:'+(s.id||0),field('name','Name','text',s.name,'maxlength="90" required')+field('category','Category','text',s.category,'maxlength="70" required')+area('description','Description',s.description,500)+area('instructions','Instructions',s.instructions)+area('documents','Documents',s.documents,200)+row(field('rate','Hourly rate','number',s.rate||60,'min="1" max="10000" required')+field('estimate','Estimated hours','number',s.estimate||1,'min="1" max="8" required'))+'<label>'+t('Availability')+'<select name="active"><option value="yes">'+t('Active')+'</option><option value="no" '+(s.active===false?'selected':'')+'>'+t('Inactive')+'</option></select></label>')))
 }
 async function manage(){
  let a=await api('admin/'+(page==='manage'?'services':page))
  let out=title(({manage:'Manage services',applications:'Applications',people:'Users',complaints:'Complaints',events:'Activity log'})[page])
  if(page==='manage')out+=row(link('edit/0','Add service',''))+'<hr>'
- if(page==='people'||page==='events')out+='<label>Search<input type="search" id="filter"></label><hr>'
+ if(page==='people'||page==='events')out+='<label>'+t('Search')+'<input type="search" id="filter"></label><hr>'
  return out+grid(a,x=>{
   switch(page){
-   case 'manage':return card('<h3>'+esc(x.name)+'</h3>'+money(x.rate)+' · '+(x.active?'Active':'Inactive')+row(link('edit/'+x.id,'Edit')))
+   case 'manage':return card('<h3>'+esc(x.name)+'</h3>'+money(x.rate)+' · '+t(x.active?'Active':'Inactive')+row(link('edit/'+x.id,'Edit')))
    case 'people':return card(tag(x.kind)+'<h3>'+esc(x.name)+'</h3>'+esc(x.email)+'<br>'+esc(x.phone)+(x.kind!=='ADMIN'?row(button('decide:'+x.id+':'+(x.enabled?'SUSPEND':'ENABLE'),x.enabled?'Suspend':'Enable',x.enabled?'danger':'mint')):''))
-   case 'events':return card('<b>'+esc(x.name)+'</b><p>'+date(x.created)+'</p>'+esc(x.action)+(x.booking?row(link('detail/'+x.booking,'#'+x.booking)):''))
-   case 'applications':return card(tag(x.approval)+'<h3>'+esc(x.name)+'</h3>'+(x.hasphoto?`<img class="photo" alt="Profile" src="/api/admin/photo/${x.uid}">`:'')+['email','phone','address','skills','experience','languages','hours'].map(k=>'<p>'+k+' · '+esc(x[k])+'</p>').join('')+(x.approval==='PENDING'?row(button('decide:'+x.uid+':APPROVED','Approve')+button('decide:'+x.uid+':REJECTED','Reject','danger')):''))
+   case 'events':return card('<b>'+esc(x.name)+'</b><p>'+date(x.created)+'</p>'+esc(message(x.action))+(x.booking?row(link('detail/'+x.booking,'#'+x.booking)):''))
+   case 'applications':return card(tag(x.approval)+'<h3>'+esc(x.name)+'</h3>'+(x.hasphoto?`<img class="photo" alt="Profile" src="/api/admin/photo/${x.uid}">`:'')+['email','phone','address','skills','experience','languages','hours'].map(k=>'<p>'+t(k==='hours'?'Availability':k==='phone'?'Phone number':k[0].toUpperCase()+k.slice(1))+' · '+esc(x[k])+'</p>').join('')+(x.approval==='PENDING'?row(button('decide:'+x.uid+':APPROVED','Approve')+button('decide:'+x.uid+':REJECTED','Reject','danger')):''))
    case 'complaints':return card('<b>'+esc(x.name)+' #'+x.id+'</b><p>'+esc(x.body)+'</p>'+form('reply:'+x.id,area('text','Response',x.reply,600),'Reply'))
   }
  })
@@ -157,7 +170,7 @@ async function content(){
  if(p==='book')return narrow('Citizen account required',note(t('Sign in with a citizen account to book assistance.'))+link('dashboard','Dashboard'))
  if(p==='application'&&worker())return application()
  if(p==='profile')return profile()
- if(p==='notices')return title('Notifications')+row(button('read','Mark all as read'))+'<hr>'+grid(await api('notices'),x=>card((!x.seen?tag('New'):'')+'<p>'+esc(t(x.message))+'</p>'+date(x.created)))
+ if(p==='notices')return title('Notifications')+row(button('read','Mark all as read'))+'<hr>'+grid(await api('notices'),x=>card((!x.seen?tag('New'):'')+'<p>'+esc(message(x.message))+'</p>'+date(x.created)))
  if(p==='detail'&&/^\d+$/.test(id))return detail(await api('bookings/'+id))
  if(['bookings','history','reviews'].includes(p)){
   const list=await api('bookings')
@@ -200,6 +213,7 @@ async function submit(f){
   if(v.file.size>1048576)throw Error('Maximum 1 MB')
   await api('worker/photo',data)
  }else if(key==='review'){await api('citizen/review/'+id,{rating:+v.rating,feedback:v.feedback});dest='reviews'}
+ else if(key==='alerts')await api('alerts',{email:v.email==='1',sms:v.sms==='1'})
  else if(key==='pay'){if(!await confirmAction('Record this payment status?'))return;await api('admin/payment/'+id,v)}
  else if(key==='reply')await api('admin/complaints/'+id,v)
  else if(key==='apply')await api('worker/apply',v)
@@ -212,15 +226,15 @@ function speech(){
  if(!window.speechSynthesis)return toast('Voice is unavailable. Use the text on screen.')
  if(speechSynthesis.speaking)return speechSynthesis.cancel()
  const u=new SpeechSynthesisUtterance(root.innerText.slice(0,1800))
- u.lang=lang+'-IN';u.onerror=()=>toast('Voice is unavailable. Use the text on screen.');speechSynthesis.speak(u)
+ u.lang=lang+'-IN';u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))toast('Voice is unavailable. Use the text on screen.')};speechSynthesis.speak(u)
 }
 async function dictate(){
  const Voice=window.SpeechRecognition||window.webkitSpeechRecognition
- if(!Voice)return toast('Voice is unavailable. Use the text on screen.')
+ if(!Voice||!window.isSecureContext)return toast('Voice is unavailable. Use the text on screen.')
  if(!await confirmAction('Use the microphone for instructions? Your browser may send speech for processing. Avoid private information and review the text.'))return
  const rec=new Voice(),input=$('textarea[name=notes]');rec.lang=lang+'-IN'
  rec.onresult=e=>{input.value=e.results[0][0].transcript.slice(0,400);input.focus()}
- rec.onerror=()=>toast('Voice is unavailable. Use the text on screen.');rec.start()
+ rec.onerror=()=>toast('Voice requires an available device and browser permission.');rec.start()
 }
 async function act(a){
  const [key,id,state]=a.split(':')
@@ -237,10 +251,21 @@ async function act(a){
   draft={};toast('Booking saved');return go('detail/'+b.id)
  }
  if(key==='logout'){await api('logout',{});draft={};user=null;delete sessionStorage.next;go('home');return toast('Signed out')}
+ if(key==='checkout'){
+  const data=await api('citizen/checkout/'+id,{})
+  if(data.state==='PAID')return render()
+  const a=document.createElement('a')
+  a.href=data.url
+  if(a.protocol!=='https:'||a.hostname!=='rzp.io')throw Error(t('Invalid checkout response.'))
+  a.textContent=t('Open test payment link');a.target='_blank';a.rel='noopener noreferrer'
+  $('#paymentLink').replaceChildren(a)
+  document.querySelector('[data-act^="checkout:"]').textContent=t('Check test payment')
+  return
+ }
  if(key==='read')await api('notices/read',{})
  else if(key==='available')await api('worker/available/'+!user.available,{})
  else if(key==='decide'){
-  if(!await confirmAction(state+' · #'+id+'?'))return
+  if(!await confirmAction(t(state)+' · #'+id+'?'))return
   await api('admin/decision/'+id+'/'+state,{})
  }else if(['accept','reject','start','complete','cancel'].includes(key)){
   if(!await confirmAction(t('Confirm')+' · '+t(key.toUpperCase())+' #'+id+'?'))return

@@ -49,7 +49,7 @@ class FlowTest{
   call(b,null,404);call(b+"/cancel",Map.of(),403);
   String second="bookings/"+call("citizen/bookings",req,200).get("id").asLong();
   session=worker;assertFalse(call("worker/offers",null,200).get(0).has("contact"));call(b,null,404);
-  call(b+"/accept",Map.of(),200);call(second+"/accept",Map.of(),409);call(second+"/reject",Map.of(),200);
+  call(b+"/accept",Map.of(),200);call(second+"/accept",Map.of(),409);call(second+"/reject",Map.of(),200);assertEquals("VOID",db.one("select state from payments where booking=?",Long.parseLong(second.split("/")[1])).get("state"));
   call(b+"/complete",Map.of(),409);call(b+"/start",Map.of(),409);
   db.write("update bookings set starts=?,ends=? where id=?",java.sql.Timestamp.valueOf(LocalDateTime.now().plusMinutes(5)),java.sql.Timestamp.valueOf(LocalDateTime.now().plusMinutes(125)),id);
   call(b+"/start",Map.of(),200);call(b+"/complete",Map.of(),200);
@@ -58,7 +58,7 @@ class FlowTest{
   session=admin;call("admin/payment/"+id,Map.of("state","PAID","reference","REC001"),200);
   assertEquals("PAID",call(b,null,200).get("state").asText());
   session=other;String third="bookings/"+call("citizen/bookings",req,200).get("id").asLong();
-  call(third+"/cancel",Map.of(),200);call(third+"/cancel",Map.of(),409);
+  call(third+"/cancel",Map.of(),200);call(third+"/cancel",Map.of(),409);assertEquals("VOID",call(third,null,200).get("state").asText());
  }
  @Test void privatePhotoAndRejection()throws Exception{
   sign("applicant","ASSISTANT",200);login("applicant");long uid=call("me",null,200).get("id").asLong();
@@ -95,5 +95,26 @@ class FlowTest{
   long id=call("admin/services",service,200).get("id").asLong();
   service.put("id",id);service.put("active",false);call("admin/services",service,200);
   assertFalse(call("services",null,200).toString().contains("Extra"));
+ }
+ @Test void paymentValidation() {
+  var node=json.createObjectNode().put("id","plink_123").put("reference_id","qh-32").put("status","paid").put("amount",12000).put("amount_paid",12000).put("currency","INR");
+  assertTrue(Checkout.verified(node,"plink_123",32,12000));
+  assertFalse(Checkout.verified(node,"plink_123",33,12000));
+  assertFalse(Checkout.verified(node,"plink_123",32,6000));
+  assertFalse(Checkout.verified(node.put("status","created"),"plink_123",32,12000));
+ }
+ @Test void channelsOff()throws Exception{
+  sign("alerts","CITIZEN",200);login("alerts");
+  assertFalse(call("alerts",null,200).get("mailReady").asBoolean());
+  call("alerts",Map.of("email",true,"sms",true),409);
+  call("alerts",Map.of("email",false,"sms",false),200);
+ }
+ @org.springframework.beans.factory.annotation.Autowired Bookings jobs;
+ @Test void expiredBooking()throws Exception{
+  sign("late","CITIZEN",200);login("late");
+  var r=Map.of("starts",LocalDateTime.now().plusDays(2).withNano(0).toString(),"duration",1,"rate",60,"service",1,"location","Office","notes","");
+  long id=call("citizen/bookings",r,200).get("id").asLong();
+  db.write("update bookings set starts=? where id=?",java.sql.Timestamp.valueOf(LocalDateTime.now().minusHours(1)),id);
+  jobs.expire();assertEquals("VOID",call("bookings/"+id,null,200).get("state").asText());
  }
 }
