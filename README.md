@@ -2,7 +2,13 @@
 
 A public-service assistance platform for citizens who need a person to help them navigate paperwork, stations or digital services. Citizens book appointments. Approved assistants take requests. Coordinators manage services, applications and support. Quick Help does not provide emergency services.
 
-## Start on this Windows PC
+## Getting started
+
+For a fresh clone, use the [portable setup](#portable-setup) below. The new application uses Spring Boot, session-based authentication and MySQL 8. See [QA results](QA.md) for test coverage and limitations.
+
+**Upgrading from the previous QuickHelp application?** Start with an empty database and retain a backup of the previous database. The payment migration in this repository applies only to the first version of this rebuild. It does not convert the older application schema.
+
+## Original Windows workspace only
 
 Open this directory in VS Code and use the PowerShell terminal.
 
@@ -99,4 +105,4 @@ Open Profile and opt in. GET and POST /api/alerts read and update preferences. O
 
 ### Hosting checklist
 
-Use the Dockerfile and render.yaml with a new Render web service and a separately provisioned managed MySQL database. The service must use the new source tree rather than the previous QuickHelp repository. Store optional keys only in the host secret settings. Verify HTTPS, private database connectivity, service health, sign-in and receipt handling with test credentials before inviting users.
+Use the Dockerfile and render.yaml with a new Render web service and a separately provisioned managed MySQL database. Deploy the current main branch using a separate database for this rebuild. Store optional keys only in the host secret settings. Verify HTTPS, private database connectivity, service health, sign-in and receipt handling with test credentials before inviting users.
